@@ -1,0 +1,9 @@
+.env
+backend/.venv/
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+*.session
+*.session-cache
+instaloader-session-*

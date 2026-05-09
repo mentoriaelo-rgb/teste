@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Instagram Carousel Extractor — ICP Content Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <defs>
+          <linearGradient id="lg" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#8b5cf6"/>
+            <stop offset="1" stop-color="#ec4899"/>
+          </linearGradient>
+        </defs>
+        <rect width="28" height="28" rx="7" fill="url(#lg)"/>
+        <rect x="7" y="7" width="14" height="14" rx="3" stroke="white" stroke-width="1.5" fill="none"/>
+        <rect x="11" y="11" width="6" height="6" rx="1.5" fill="white"/>
+        <circle cx="20.5" cy="7.5" r="1.5" fill="white"/>
+      </svg>
+      CarouselAI
+    </div>
+    <span class="badge">POWERED BY CLAUDE</span>
+  </header>
+
+  <!-- Main -->
+  <main>
+
+    <!-- Hero -->
+    <div style="text-align:center;padding:2.5rem 0 2rem">
+      <h1 style="font-size:2rem;font-weight:800;line-height:1.2;margin-bottom:0.75rem">
+        Extraia. Analise. <span style="background:linear-gradient(135deg,#8b5cf6,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Recrie.</span>
+      </h1>
+      <p style="color:var(--text-muted);max-width:520px;margin:0 auto;font-size:0.95rem">
+        Cole a URL de qualquer carrossel do Instagram, extraia sua estrutura completa e gere um novo conteúdo adaptado ao seu ICP com IA.
+      </p>
+    </div>
+
+    <!-- Steps indicator -->
+    <div class="steps">
+      <div class="step active" id="step-1">
+        <div class="step-num">1</div>
+        <span>Extrair</span>
+      </div>
+      <div class="step-divider"></div>
+      <div class="step" id="step-2">
+        <div class="step-num">2</div>
+        <span>Configurar ICP</span>
+      </div>
+      <div class="step-divider"></div>
+      <div class="step" id="step-3">
+        <div class="step-num">3</div>
+        <span>Novo Conteúdo</span>
+      </div>
+    </div>
+
+    <!-- STEP 1: Extract -->
+    <div class="card">
+      <div class="card-title">
+        <div class="icon">🔗</div>
+        Passo 1 — URL do Carrossel
+      </div>
+
+      <form id="extract-form">
+        <div class="form-group">
+          <label>URL do post do Instagram</label>
+          <div class="input-row">
+            <input
+              type="url"
+              id="ig-url"
+              placeholder="https://www.instagram.com/p/XXXXXXXXX/"
+              required
+            />
+            <button type="submit" class="btn btn-primary" id="btn-extract">
+              🔍 Extrair Estrutura
+            </button>
+          </div>
+        </div>
+
+        <details style="margin-top:0.5rem">
+          <summary style="cursor:pointer;font-size:0.8rem;color:var(--text-muted);user-select:none">
+            🔐 Login Instagram (opcional — para posts privados)
+          </summary>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-top:0.75rem">
+            <div class="form-group" style="margin:0">
+              <label>Usuário</label>
+              <input type="text" id="ig-user" placeholder="@usuario" autocomplete="username" />
+            </div>
+            <div class="form-group" style="margin:0">
+              <label>Senha</label>
+              <input type="password" id="ig-pass" placeholder="••••••" autocomplete="current-password" />
+            </div>
+          </div>
+          <p style="font-size:0.75rem;color:var(--text-muted);margin-top:0.5rem">
+            ⚠ Credenciais usadas apenas localmente. Recomendamos uma conta secundária.
+          </p>
+        </details>
+      </form>
+
+      <!-- Resultado da extração -->
+      <div id="extract-result"></div>
+    </div>
+
+    <!-- STEP 2: ICP + Generate -->
+    <div id="generate-section" style="display:none;margin-top:1.5rem">
+      <div class="card">
+        <div class="card-title">
+          <div class="icon">🎯</div>
+          Passo 2 — Defina seu ICP e Gere o Conteúdo
+        </div>
+
+        <div id="generate-alerts"></div>
+
+        <form id="generate-form">
+          <div class="panel-grid" style="margin-top:0">
+            <div>
+              <div class="form-group">
+                <label>ICP — Perfil do Cliente Ideal *</label>
+                <textarea
+                  id="icp"
+                  placeholder="Ex: Empreendedoras mulheres 30-45 anos, donas de negócios digitais, que querem escalar suas vendas sem depender de tráfego pago. Dores: falta de tempo, não sabe criar conteúdo, sente que posta e ninguém vê."
+                  required
+                  rows="5"
+                ></textarea>
+              </div>
+
+              <div class="form-group">
+                <label>Tema / Assunto do novo carrossel *</label>
+                <input
+                  type="text"
+                  id="topic"
+                  placeholder="Ex: Como criar 30 dias de conteúdo em 2 horas"
+                  required
+                />
+              </div>
+            </div>
+
+            <div>
+              <div class="form-group">
+                <label>Tom de voz</label>
+                <select id="tone">
+                  <option value="profissional e empático">Profissional e empático</option>
+                  <option value="descontraído e próximo">Descontraído e próximo</option>
+                  <option value="autoritário e direto">Autoritário e direto</option>
+                  <option value="inspirador e motivacional">Inspirador e motivacional</option>
+                  <option value="educativo e didático">Educativo e didático</option>
+                  <option value="humorístico e leve">Humorístico e leve</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Chave API Anthropic (Claude)</label>
+                <input
+                  type="password"
+                  id="api-key"
+                  placeholder="sk-ant-... (ou configure no .env)"
+                  autocomplete="off"
+                />
+                <p style="font-size:0.72rem;color:var(--text-muted);margin-top:0.3rem">
+                  Deixe em branco se configurou <code>ANTHROPIC_API_KEY</code> no arquivo <code>.env</code>
+                </p>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-full" id="btn-generate" style="margin-top:0.5rem">
+                ✨ Gerar Conteúdo com IA
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- STEP 3: Results -->
+    <div id="result-section" style="display:none;margin-top:1.5rem">
+      <div class="card">
+        <div class="card-title">
+          <div class="icon">🚀</div>
+          Passo 3 — Seu Novo Carrossel
+        </div>
+        <div id="result-content"></div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer style="text-align:center;padding:2rem 0;color:var(--text-muted);font-size:0.78rem">
+      CarouselAI · Powered by Claude Sonnet &amp; Instaloader ·
+      <span style="color:var(--accent)">use com responsabilidade</span>
+    </footer>
+
+  </main>
+</div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
