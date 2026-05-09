@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CarouselAI — Extrator de Estrutura para Instagram</title>
+<style>
+:root{
+  --bg:#0f0f13;--surface:#1a1a24;--surface2:#222230;--border:#2e2e42;
+  --accent:#8b5cf6;--accent2:#ec4899;--glow:rgba(139,92,246,.22);
+  --text:#f0f0f7;--muted:#8888aa;--success:#22c55e;--warn:#f59e0b;
+  --r:14px;--r2:8px;--sh:0 4px 24px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6}
+a{color:var(--accent)}
+
+/* layout */
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 2rem;display:flex;align-items:center;gap:.8rem;height:64px;position:sticky;top:0;z-index:50}
+.logo{font-weight:800;font-size:1.1rem;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:flex;align-items:center;gap:.5rem}
+.badge{margin-left:auto;font-size:.7rem;padding:2px 10px;background:var(--glow);border:1px solid var(--accent);border-radius:20px;color:var(--accent);font-weight:700;letter-spacing:.05em}
+main{max-width:1100px;margin:0 auto;padding:2rem;width:100%}
+
+/* hero */
+.hero{text-align:center;padding:2.5rem 0 2rem}
+.hero h1{font-size:2rem;font-weight:800;line-height:1.2;margin-bottom:.75rem}
+.hero h1 span{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{color:var(--muted);max-width:540px;margin:0 auto;font-size:.95rem}
+
+/* steps */
+.steps{display:flex;gap:.5rem;align-items:center;margin-bottom:1.5rem}
+.step{display:flex;align-items:center;gap:.4rem;font-size:.82rem;color:var(--muted);transition:color .2s}
+.step.active{color:var(--text)}
+.step.done{color:var(--muted)}
+.snum{width:26px;height:26px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;flex-shrink:0;transition:all .2s}
+.step.active .snum{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 12px var(--glow)}
+.step.done .snum{background:var(--success);border-color:var(--success);color:#fff}
+.sdiv{flex:1;height:1px;background:var(--border);max-width:60px}
+
+/* cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.5rem;box-shadow:var(--sh);margin-bottom:1.5rem}
+.card-title{font-size:1rem;font-weight:600;margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
+.icon{width:32px;height:32px;border-radius:var(--r2);background:var(--glow);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+
+/* forms */
+.fg{margin-bottom:1rem}
+label{display:block;font-size:.78rem;font-weight:600;color:var(--muted);margin-bottom:.35rem;text-transform:uppercase;letter-spacing:.05em}
+input,textarea,select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r2);color:var(--text);padding:.65rem .9rem;font-size:.88rem;font-family:inherit;transition:border-color .2s,box-shadow .2s;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+textarea{resize:vertical}
+select option{background:var(--surface2)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:.45rem;padding:.65rem 1.3rem;border-radius:var(--r2);font-size:.88rem;font-weight:600;cursor:pointer;border:none;transition:all .15s;white-space:nowrap;font-family:inherit}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 2px 12px var(--glow)}
+.btn-primary:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px);box-shadow:0 4px 20px var(--glow)}
+.btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn-ghost:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.btn-sm{padding:.4rem .8rem;font-size:.78rem}
+.btn-full{width:100%;justify-content:center}
+
+/* grid */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+@media(max-width:780px){.grid2{grid-template-columns:1fr}.steps .sdiv{max-width:30px}}
+
+/* structure display */
+.slabel{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin-bottom:.25rem}
+.sval{font-size:.85rem;background:var(--surface2);border-radius:var(--r2);padding:.45rem .75rem;border-left:3px solid var(--accent);margin-bottom:.9rem}
+.tags{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.25rem}
+.tag{font-size:.72rem;padding:2px 9px;border-radius:20px}
+.tag-purple{background:rgba(139,92,246,.15);border:1px solid rgba(139,92,246,.3);color:#c4b5fd}
+.tag-pink{background:rgba(236,72,153,.12);border:1px solid rgba(236,72,153,.25);color:#f9a8d4}
+.count-badge{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-radius:20px;padding:3px 12px;font-size:.72rem;font-weight:700}
+
+/* generated slides */
+.gslide{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r2);padding:.85rem;position:relative;overflow:hidden;margin-bottom:.6rem}
+.gslide::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.gslide-h{display:flex;align-items:center;gap:.5rem;margin-bottom:.4rem}
+.gnum{width:22px;height:22px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.62rem;font-weight:700;color:#fff;flex-shrink:0}
+.gtitle{font-weight:600;font-size:.88rem}
+.gsub{font-size:.78rem;color:var(--muted);margin-bottom:.25rem}
+.gvis{font-size:.73rem;color:#a78bfa;font-style:italic;display:flex;align-items:flex-start;gap:.3rem}
+
+.caption-box{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r2);padding:1rem;font-size:.84rem;white-space:pre-wrap;word-break:break-word;max-height:280px;overflow-y:auto}
+.insight{background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.2);border-radius:var(--r2);padding:.7rem;font-size:.8rem;color:#c4b5fd;margin-top:.6rem}
+.ilabel{font-weight:700;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin-bottom:.2rem}
+
+/* spinner */
+.spin{width:18px;height:18px;border:2px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* alert */
+.alert{padding:.7rem .9rem;border-radius:var(--r2);font-size:.82rem;margin-bottom:.9rem;display:flex;align-items:flex-start;gap:.5rem}
+.alert-err{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#fca5a5}
+.alert-ok{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);color:#86efac}
+.alert-warn{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);color:#fcd34d}
+
+/* info box */
+.info-box{background:rgba(139,92,246,.06);border:1px solid rgba(139,92,246,.2);border-radius:var(--r2);padding:.9rem 1rem;font-size:.83rem;color:var(--muted);margin-bottom:1rem}
+.info-box strong{color:var(--text)}
+
+/* tabs */
+.tabs{display:flex;gap:.3rem;margin-bottom:1rem;background:var(--surface2);border-radius:var(--r2);padding:4px}
+.tab{flex:1;padding:.45rem;text-align:center;font-size:.8rem;font-weight:600;cursor:pointer;border-radius:6px;transition:all .15s;color:var(--muted)}
+.tab.active{background:var(--accent);color:#fff;box-shadow:0 2px 8px var(--glow)}
+
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#8b5cf6"/><stop offset="1" stop-color="#ec4899"/>
+      </linearGradient></defs>
+      <rect width="26" height="26" rx="6" fill="url(#g)"/>
+      <rect x="6" y="6" width="14" height="14" rx="3" stroke="white" stroke-width="1.5" fill="none"/>
+      <rect x="10" y="10" width="6" height="6" rx="1.5" fill="white"/>
+      <circle cx="19.5" cy="6.5" r="1.5" fill="white"/>
+    </svg>
+    CarouselAI
+  </div>
+  <span class="badge">POWERED BY CLAUDE</span>
+</header>
+
+<main>
+
+<div class="hero">
+  <h1>Extraia. Analise. <span>Recrie.</span></h1>
+  <p>Cole o caption de qualquer carrossel do Instagram, analise a estrutura e gere um novo conteúdo adaptado ao seu ICP com IA — tudo no navegador.</p>
+</div>
+
+<!-- Steps -->
+<div class="steps">
+  <div class="step active" id="s1"><div class="snum">1</div><span>Analisar</span></div>
+  <div class="sdiv"></div>
+  <div class="step" id="s2"><div class="snum">2</div><span>Configurar ICP</span></div>
+  <div class="sdiv"></div>
+  <div class="step" id="s3"><div class="snum">3</div><span>Novo Conteúdo</span></div>
+</div>
+
+<!-- STEP 1: Input -->
+<div class="card" id="card-input">
+  <div class="card-title"><div class="icon">📋</div> Passo 1 — Cole o Conteúdo do Carrossel</div>
+
+  <div class="info-box">
+    <strong>Como funciona:</strong> Cole o caption completo do carrossel de referência abaixo. A IA vai analisar a estrutura (hook, corpo, CTA, gatilhos) e você poderá recriar com o seu tema e ICP.
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('caption')">📝 Colar Caption</div>
+    <div class="tab" onclick="switchTab('manual')">✍️ Preencher Manualmente</div>
+  </div>
+
+  <!-- Tab: caption -->
+  <div id="tab-caption">
+    <div class="fg">
+      <label>Caption completo do post de referência</label>
+      <textarea id="ref-caption" rows="7" placeholder="Cole aqui o caption do carrossel que você quer usar como referência...
+
+Exemplo:
+5 erros que todo iniciante comete no Instagram 👇
+
+Erro 1: Postar sem estratégia
+Erro 2: Ignorar o hook
+...
+
+💾 Salva esse post para não esquecer!
+#instagram #marketing #conteudo"></textarea>
+    </div>
+    <div class="fg">
+      <label>Número de slides do carrossel</label>
+      <input type="number" id="ref-slides" min="2" max="20" value="7" style="width:120px"/>
+    </div>
+    <div id="extract-alerts"></div>
+    <button class="btn btn-primary" onclick="analyzeCaption()">🔍 Analisar Estrutura</button>
+  </div>
+
+  <!-- Tab: manual -->
+  <div id="tab-manual" style="display:none">
+    <div class="grid2">
+      <div>
+        <div class="fg">
+          <label>Hook (Primeira linha / Slide 1)</label>
+          <input type="text" id="m-hook" placeholder="Ex: 5 erros que todo iniciante comete 👇"/>
+        </div>
+        <div class="fg">
+          <label>CTA (Última linha)</label>
+          <input type="text" id="m-cta" placeholder="Ex: 💾 Salva esse post!"/>
+        </div>
+        <div class="fg">
+          <label>Número de slides</label>
+          <input type="number" id="m-slides" min="2" max="20" value="7"/>
+        </div>
+      </div>
+      <div>
+        <div class="fg">
+          <label>Corpo / Tópicos dos slides do meio</label>
+          <textarea id="m-body" rows="5" placeholder="Um tópico por linha. Ex:&#10;Postar sem estratégia&#10;Ignorar o hook&#10;Não usar CTA..."></textarea>
+        </div>
+        <div class="fg">
+          <label>Tom / Formato do original</label>
+          <select id="m-format">
+            <option>Lista numerada</option>
+            <option>Storytelling</option>
+            <option>Tutorial passo a passo</option>
+            <option>Dicas rápidas</option>
+            <option>Mitos vs Verdades</option>
+            <option>Antes e depois</option>
+            <option>Perguntas e respostas</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div id="manual-alerts"></div>
+    <button class="btn btn-primary" onclick="useManual()">✅ Usar Essa Estrutura</button>
+  </div>
+</div>
+
+<!-- STEP 2: Generate -->
+<div class="card" id="card-generate" style="display:none">
+  <div class="card-title"><div class="icon">📐</div> Estrutura Identificada</div>
+  <div id="structure-display"></div>
+
+  <hr style="border:none;border-top:1px solid var(--border);margin:1.2rem 0"/>
+
+  <div class="card-title" style="margin-top:.5rem"><div class="icon">🎯</div> Passo 2 — Defina seu ICP e Tema</div>
+
+  <div class="grid2">
+    <div>
+      <div class="fg">
+        <label>Chave API Anthropic (Claude) *</label>
+        <input type="password" id="api-key" placeholder="sk-ant-api03-..." autocomplete="off"/>
+        <p style="font-size:.72rem;color:var(--muted);margin-top:.3rem">Usada apenas localmente no seu navegador. Não é enviada a nenhum servidor nosso.</p>
+      </div>
+      <div class="fg">
+        <label>ICP — Perfil do Cliente Ideal *</label>
+        <textarea id="icp" rows="4" placeholder="Ex: Mulheres 30-45 anos, donas de negócios locais, que querem atrair mais clientes pelo Instagram mas não sabem criar conteúdo. Dores: falta de tempo, não sabe o que postar, sente que ninguém vê."></textarea>
+      </div>
+    </div>
+    <div>
+      <div class="fg">
+        <label>Tema / Assunto do novo carrossel *</label>
+        <input type="text" id="topic" placeholder="Ex: Como atrair clientes locais pelo Instagram sem pagar tráfego"/>
+      </div>
+      <div class="fg">
+        <label>Tom de voz</label>
+        <select id="tone">
+          <option>Profissional e empático</option>
+          <option>Descontraído e próximo</option>
+          <option>Autoritário e direto</option>
+          <option>Inspirador e motivacional</option>
+          <option>Educativo e didático</option>
+          <option>Humorístico e leve</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Nível de criatividade</label>
+        <select id="creativity">
+          <option value="0.7">Equilibrado (recomendado)</option>
+          <option value="0.4">Conservador (mais fiel ao original)</option>
+          <option value="1.0">Criativo (mais ousado)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div id="gen-alerts"></div>
+  <button class="btn btn-primary btn-full" id="btn-gen" onclick="generate()">✨ Gerar Carrossel com Claude</button>
+</div>
+
+<!-- STEP 3: Result -->
+<div class="card" id="card-result" style="display:none">
+  <div class="card-title"><div class="icon">🚀</div> Passo 3 — Seu Novo Carrossel</div>
+  <div id="result-content"></div>
+</div>
+
+<footer style="text-align:center;padding:2rem 0;color:var(--muted);font-size:.76rem">
+  CarouselAI · 100% client-side · Powered by Claude Sonnet ·
+  <a href="#" onclick="clearAll();return false">Recomeçar</a>
+</footer>
+
+</main>
+
+<script>
+// ── State ────────────────────────────────────────────────────────────────────
+const S = { structure: null, generated: null };
+
+// ── Utils ────────────────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/\n/g,'<br>') }
+function alert2(cont, msg, type='err'){
+  const d=document.createElement('div');
+  d.className=`alert alert-${type}`;
+  d.innerHTML=`<span>${type==='err'?'⚠':type==='ok'?'✓':'ℹ'}</span><span>${msg}</span>`;
+  $(cont).innerHTML=''; $(cont).appendChild(d);
+  if(type!=='err') setTimeout(()=>d.remove(),5000);
+}
+function setBtn(id, loading, orig){
+  const b=$(id);
+  b.disabled=loading;
+  b.innerHTML=loading?`<span class="spin"></span> Aguarde...`:orig;
+}
+function steps(n){
+  for(let i=1;i<=3;i++){
+    const s=$(`s${i}`);
+    s.className='step'+(i===n?' active':i<n?' done':'');
+  }
+}
+
+// ── Tab switch ───────────────────────────────────────────────────────────────
+function switchTab(t){
+  $('tab-caption').style.display = t==='caption'?'block':'none';
+  $('tab-manual').style.display  = t==='manual'?'block':'none';
+  document.querySelectorAll('.tab').forEach((el,i)=>{
+    el.classList.toggle('active', (t==='caption'&&i===0)||(t==='manual'&&i===1));
+  });
+}
+
+// ── Extract from emoji/text patterns ─────────────────────────────────────────
+function extractEmojis(text){
+  const r=/[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]+/gu;
+  return [...new Set(text.match(r)||[])];
+}
+function extractHashtags(text){
+  return (text.match(/#\w+/g)||[]).map(h=>h.slice(1));
+}
+function detectTriggers(text){
+  const lower=text.toLowerCase();
+  const map={
+    'pergunta ao leitor':/\?/,
+    'urgência':/(agora|hoje|últim[ao]s?|restam|vagas limitadas|não perca)/,
+    'prova social':/(pessoas|clientes|usuários|já usam|aprovad)/,
+    'benefício claro':/(como|aprend[ae]|descubr|saib[ae]|transform)/,
+    'curiosidade':/(segredo|método|estratégia|técnica|truque|hack)/,
+    'storytelling':/(quando eu|minha história|um dia|era uma vez|aconteceu)/,
+    'lista numerada':/\d+\s*(passos?|dicas?|formas?|maneiras?|erros?|segredos?)/,
+    'autoridade':/(anos? de|especialista|certificad|formad|expert)/,
+    'link na bio':/(link na bio|acesse na bio)/,
+  };
+  return Object.entries(map).filter(([,r])=>r.test(lower)).map(([k])=>k);
+}
+
+// ── Analyze caption ──────────────────────────────────────────────────────────
+function analyzeCaption(){
+  const caption = $('ref-caption').value.trim();
+  const slides  = parseInt($('ref-slides').value)||7;
+
+  if(!caption){ alert2('extract-alerts','Cole um caption antes de analisar.'); return; }
+
+  const lines   = caption.split('\n').filter(l=>l.trim());
+  const hook    = lines[0]||'';
+  const cta     = lines[lines.length-1]||'';
+  const body    = lines.slice(1, lines.length-1);
+  const hashtags= extractHashtags(caption);
+  const emojis  = extractEmojis(caption);
+  const triggers= detectTriggers(caption);
+
+  S.structure = { hook, cta, body, hashtags, emojis, triggers, slides, rawCaption: caption };
+  showStructure();
+}
+
+// ── Manual structure ─────────────────────────────────────────────────────────
+function useManual(){
+  const hook   = $('m-hook').value.trim();
+  const cta    = $('m-cta').value.trim();
+  const body   = $('m-body').value.split('\n').filter(l=>l.trim());
+  const slides = parseInt($('m-slides').value)||7;
+  const format = $('m-format').value;
+
+  if(!hook){ alert2('manual-alerts','Preencha pelo menos o Hook.'); return; }
+
+  const combined = [hook,...body,cta].join('\n');
+  S.structure = {
+    hook, cta, body,
+    hashtags:[], emojis:[], triggers:[format],
+    slides, rawCaption:''
+  };
+  showStructure();
+}
+
+// ── Show structure ────────────────────────────────────────────────────────────
+function showStructure(){
+  const d = S.structure;
+  const triggers = d.triggers.length
+    ? d.triggers.map(t=>`<span class="tag tag-purple">${t}</span>`).join('')
+    : '<span style="color:var(--muted);font-size:.8rem">—</span>';
+  const hashtags = d.hashtags.length
+    ? d.hashtags.map(h=>`<span class="tag tag-pink">#${h}</span>`).join('')
+    : '<span style="color:var(--muted);font-size:.8rem">Nenhuma detectada</span>';
+  const body = d.body.length
+    ? d.body.map((l,i)=>`<div style="margin-bottom:3px"><span style="color:var(--muted);font-size:.72rem">${i+1}.</span> ${esc(l)}</div>`).join('')
+    : '<span style="color:var(--muted);font-size:.8rem">—</span>';
+
+  $('structure-display').innerHTML=`
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+      <strong style="font-size:.92rem">📊 Estrutura identificada</strong>
+      <span class="count-badge">${d.slides} slides</span>
+    </div>
+    <div class="slabel">🎣 Hook</div><div class="sval">${esc(d.hook)||'—'}</div>
+    <div class="slabel">📝 Corpo (${d.body.length} linhas)</div><div class="sval">${body}</div>
+    <div class="slabel">🎯 CTA</div><div class="sval">${esc(d.cta)||'—'}</div>
+    <div class="slabel">⚡ Gatilhos detectados</div><div class="tags" style="margin-bottom:.9rem">${triggers}</div>
+    <div class="slabel">😀 Emojis</div><div style="font-size:1.1rem;letter-spacing:4px;margin-bottom:.9rem">${d.emojis.join(' ')||'—'}</div>
+    <div class="slabel">🔖 Hashtags</div><div class="tags">${hashtags}</div>
+  `;
+
+  $('card-generate').style.display='block';
+  $('card-generate').scrollIntoView({behavior:'smooth'});
+  steps(2);
+}
+
+// ── Generate ─────────────────────────────────────────────────────────────────
+async function generate(){
+  const apiKey = $('api-key').value.trim();
+  const icp    = $('icp').value.trim();
+  const topic  = $('topic').value.trim();
+  const tone   = $('tone').value;
+  const temp   = parseFloat($('creativity').value);
+
+  if(!apiKey){ alert2('gen-alerts','Informe sua chave API do Anthropic (Claude).'); return; }
+  if(!icp)   { alert2('gen-alerts','Descreva seu ICP.'); return; }
+  if(!topic) { alert2('gen-alerts','Informe o tema do carrossel.'); return; }
+  if(!S.structure){ alert2('gen-alerts','Analise um carrossel primeiro.'); return; }
+
+  const d = S.structure;
+  setBtn('btn-gen', true, '✨ Gerar Carrossel com Claude');
+  $('gen-alerts').innerHTML='';
+  $('card-result').style.display='none';
+
+  const prompt = `Você é especialista em copywriting e marketing de conteúdo para Instagram com foco em alta conversão.
+
+ESTRUTURA DO CARROSSEL DE REFERÊNCIA:
+- Total de slides: ${d.slides}
+- Hook: ${d.hook||'(não identificado)'}
+- Corpo: ${d.body.join(' / ')||'(não identificado)'}
+- CTA: ${d.cta||'(não identificado)'}
+- Gatilhos usados: ${d.triggers.join(', ')||'nenhum'}
+- Emojis usados: ${d.emojis.join(' ')||'nenhum'}
+
+Crie um NOVO carrossel mantendo EXATAMENTE a mesma estrutura, adaptado para:
+- ICP: ${icp}
+- Tema: ${topic}
+- Tom de voz: ${tone}
+
+REGRAS:
+1. EXATAMENTE ${d.slides} slides
+2. Slide 1 = hook que para o scroll (poderoso, curioso, direto)
+3. Slides 2 a ${d.slides-1} = entrega de valor real, progressivo
+4. Último slide = CTA irresistível
+5. Use emojis estrategicamente
+6. Gere 15 hashtags altamente relevantes para o ICP e tema
+
+RESPONDA APENAS com JSON válido, sem texto antes ou depois:
+{
+  "caption": "caption completo para o post com quebras de linha",
+  "slides": [
+    {"slide": 1, "titulo": "headline principal", "subtitulo": "texto de apoio opcional", "visual": "descrição breve do visual ideal"},
+    {"slide": 2, "titulo": "...", "subtitulo": "...", "visual": "..."}
+  ],
+  "hashtags": ["tag1","tag2"],
+  "hook_insight": "por que este hook funciona para o ICP",
+  "cta_insight": "por que este CTA vai converter",
+  "design_tip": "dica principal de design para este carrossel"
+}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true',
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 4096,
+        temperature: temp,
+        messages: [{ role: 'user', content: prompt }],
+      }),
+    });
+
+    if(!res.ok){
+      const err = await res.json().catch(()=>({}));
+      throw new Error(err.error?.message || `HTTP ${res.status}`);
+    }
+
+    const json = await res.json();
+    let raw = json.content?.[0]?.text || '';
+
+    // Remove possíveis marcações markdown
+    raw = raw.replace(/^```[a-z]*\n?/,'').replace(/\n?```$/,'').trim();
+
+    let data;
+    try { data = JSON.parse(raw); }
+    catch {
+      const m = raw.match(/\{[\s\S]+\}/);
+      if(m) data = JSON.parse(m[0]);
+      else throw new Error('Resposta da IA não retornou JSON válido. Tente novamente.');
+    }
+
+    S.generated = data;
+    renderResult(data, d.slides);
+    $('card-result').style.display='block';
+    $('card-result').scrollIntoView({behavior:'smooth'});
+    steps(3);
+
+  } catch(e){
+    alert2('gen-alerts', e.message || 'Erro ao chamar a API do Claude.');
+  } finally {
+    setBtn('btn-gen', false, '✨ Gerar Carrossel com Claude');
+  }
+}
+
+// ── Render result ─────────────────────────────────────────────────────────────
+function renderResult(data, totalSlides){
+  const slides = (data.slides||[]).map(s=>`
+    <div class="gslide">
+      <div class="gslide-h">
+        <div class="gnum">${s.slide}</div>
+        <div class="gtitle">${esc(s.titulo||'')}</div>
+      </div>
+      ${s.subtitulo?`<div class="gsub">${esc(s.subtitulo)}</div>`:''}
+      ${s.visual?`<div class="gvis"><span>🎨</span><span>${esc(s.visual)}</span></div>`:''}
+    </div>
+  `).join('');
+
+  const hashtags = (data.hashtags||[]).map(h=>{
+    const tag=h.startsWith('#')?h:'#'+h;
+    return `<span class="tag tag-pink">${esc(tag)}</span>`;
+  }).join('');
+
+  $('result-content').innerHTML=`
+    <div class="grid2">
+      <div>
+        <div style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin-bottom:.75rem">📱 Slides (${totalSlides} no total)</div>
+        ${slides}
+      </div>
+      <div>
+        <div style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin-bottom:.5rem">✍️ Caption</div>
+        <div class="caption-box">${esc(data.caption||'')}</div>
+        <div style="display:flex;justify-content:flex-end;margin-top:.4rem">
+          <button class="btn btn-ghost btn-sm" onclick="copy(S.generated.caption,this,'📋 Copiar Caption')">📋 Copiar Caption</button>
+        </div>
+
+        ${hashtags?`
+        <div style="margin-top:1.2rem">
+          <div style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin-bottom:.5rem">🔖 Hashtags</div>
+          <div class="tags">${hashtags}</div>
+          <div style="display:flex;justify-content:flex-end;margin-top:.4rem">
+            <button class="btn btn-ghost btn-sm" onclick="copyHashtags(this)">📋 Copiar Hashtags</button>
+          </div>
+        </div>`:''}
+
+        ${data.hook_insight?`<div style="margin-top:1.2rem"><div class="ilabel">🧠 Por que o Hook funciona</div><div class="insight">${esc(data.hook_insight)}</div></div>`:''}
+        ${data.cta_insight?`<div style="margin-top:.6rem"><div class="ilabel">🎯 Por que o CTA converte</div><div class="insight">${esc(data.cta_insight)}</div></div>`:''}
+        ${data.design_tip?`<div style="margin-top:.6rem"><div class="ilabel">🎨 Dica de Design</div><div class="insight">${esc(data.design_tip)}</div></div>`:''}
+
+        <div style="margin-top:1.4rem;display:flex;gap:.6rem;flex-wrap:wrap">
+          <button class="btn btn-primary" style="flex:1;justify-content:center" onclick="generate()">🔄 Gerar Novamente</button>
+          <button class="btn btn-ghost btn-sm" onclick="exportAll()">⬇️ Exportar</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ── Copy helpers ──────────────────────────────────────────────────────────────
+async function copy(text, btn, orig){
+  try{ await navigator.clipboard.writeText(text); btn.innerHTML='✓ Copiado!'; }
+  catch{ btn.innerHTML='❌ Erro'; }
+  setTimeout(()=>{ btn.innerHTML=orig; }, 2000);
+}
+function copyHashtags(btn){
+  if(!S.generated?.hashtags) return;
+  const t=S.generated.hashtags.map(h=>h.startsWith('#')?h:'#'+h).join(' ');
+  copy(t, btn, '📋 Copiar Hashtags');
+}
+
+// ── Export ────────────────────────────────────────────────────────────────────
+function exportAll(){
+  if(!S.generated) return;
+  const d=S.generated;
+  let txt=`CARROSSEL GERADO POR CAROUSELAI\n${'='.repeat(40)}\n\n`;
+  txt+=`SLIDES:\n`;
+  (d.slides||[]).forEach(s=>{
+    txt+=`\nSlide ${s.slide}: ${s.titulo||''}`;
+    if(s.subtitulo) txt+=`\n  ${s.subtitulo}`;
+    if(s.visual)    txt+=`\n  🎨 Visual: ${s.visual}`;
+  });
+  txt+=`\n\nCAPTION:\n${d.caption||''}\n`;
+  txt+=`\nHASHTAGS:\n${(d.hashtags||[]).map(h=>h.startsWith('#')?h:'#'+h).join(' ')}\n`;
+  if(d.hook_insight) txt+=`\nINSIGHT HOOK:\n${d.hook_insight}\n`;
+  if(d.cta_insight)  txt+=`\nINSIGHT CTA:\n${d.cta_insight}\n`;
+  if(d.design_tip)   txt+=`\nDICA DESIGN:\n${d.design_tip}\n`;
+
+  const blob=new Blob([txt],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='carrossel-gerado.txt';
+  a.click();
+}
+
+// ── Clear all ─────────────────────────────────────────────────────────────────
+function clearAll(){
+  S.structure=null; S.generated=null;
+  $('ref-caption').value='';
+  $('card-generate').style.display='none';
+  $('card-result').style.display='none';
+  steps(1);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
